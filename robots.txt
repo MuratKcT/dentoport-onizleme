@@ -1,0 +1,3 @@
+# TASLAK: canlıya çıkışta açılacak
+User-agent: *
+Disallow: /
