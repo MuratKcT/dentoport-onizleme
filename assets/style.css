@@ -31,7 +31,7 @@ p{text-wrap:pretty}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--brick);outline-offset:3px}
 .contact :focus-visible{outline-color:var(--on-turq)}
-.wrap{max-width:1320px;margin:0 auto;padding-inline:var(--pad)}
+.wrap{margin:0 auto;padding-inline:var(--pad)}
 section{padding-block:var(--gap)}
 h2{font:500 clamp(34px,4.6vw,60px)/1.08 var(--serif);letter-spacing:-.015em;max-width:24ch}
 .sub{margin-top:18px;max-width:56ch;font-size:clamp(18px,1.4vw,20px);color:var(--ink-2)}
@@ -94,11 +94,11 @@ h1{font:500 clamp(33px,9vw,44px)/1.07 var(--serif);letter-spacing:-.02em}
 @media(hover:hover){.glass .btn-line:hover{background:rgb(255 255 255/.5)}}
 @media(max-width:520px){.cta .btn{flex:1 1 100%}}
 @media(min-width:900px){
-  .hero-grid{display:grid;align-items:center;min-height:min(calc(100svh - 101px),820px)}
+  .hero-grid{display:grid;align-items:center;min-height:min(calc(100svh - 101px),max(820px,48vw))}
   .hero-media{inset:0 0 0 auto;width:75%;height:auto;-webkit-mask-image:linear-gradient(90deg,transparent 4%,rgb(0 0 0/.45) 24%,#000 38%);mask-image:linear-gradient(90deg,transparent 4%,rgb(0 0 0/.45) 24%,#000 38%)}
   .hero-media img,.hero-media video{object-position:50% 25%}
   .vbtn{top:auto;bottom:20px;right:20px}
-  .hero-copy{width:min(41vw,600px);margin:40px 0 40px max(var(--pad),calc((100vw - 1320px)/2 + var(--pad)));padding:clamp(32px,3.1vw,52px)}
+  .hero-copy{width:min(41vw,600px);margin:40px 0 40px var(--pad);padding:clamp(32px,3.1vw,52px)}
   h1{font-size:clamp(36px,3.5vw,56px)}
   .lead{font-size:21px;margin-top:24px}
   .cta{margin-top:34px}
@@ -150,7 +150,7 @@ h1{font:500 clamp(33px,9vw,44px)/1.07 var(--serif);letter-spacing:-.02em}
   /* bilgisayarda bölüm ekranda sabit durur, fazladan boy animasyonun kaydırma mesafesidir */
   .build.is-pinned{--view:calc(100svh - 72px);padding-block:0;height:calc(var(--view) + 140svh)}
   .is-pinned .build-grid{position:sticky;top:72px;height:var(--view);padding-block:24px}
-  .is-pinned .stage3d{align-self:center;max-width:min(560px,calc((var(--view) - 48px)*5/6))}
+  .is-pinned .stage3d{align-self:center;max-width:min(900px,calc((var(--view) - 48px)*5/6))}
 }
 
 /* ---------- rota ---------- */
@@ -231,7 +231,7 @@ h1{font:500 clamp(33px,9vw,44px)/1.07 var(--serif);letter-spacing:-.02em}
 .clinic-text p{color:var(--ink-2);font-size:19px}
 .clinic-grid img{width:100%;aspect-ratio:6/5;object-fit:cover;border-radius:var(--r)}
 @media(min-width:900px){
-  .wide img{aspect-ratio:auto;height:min(76svh,50vw);object-position:50% 60%}
+  .wide img{aspect-ratio:auto;height:min(86svh,52vw);object-position:50% 60%}
   .clinic-grid{grid-template-columns:1fr 1fr;gap:clamp(48px,6vw,96px);align-items:center}
 }
 .quote{margin-top:clamp(64px,8vw,120px)}
@@ -278,6 +278,55 @@ h1{font:500 clamp(33px,9vw,44px)/1.07 var(--serif);letter-spacing:-.02em}
   .dock .btn{width:100%;min-height:54px}
 }
 @media(min-width:600px) and (max-width:899px){.hero-copy{margin:44svh 32px 32px;padding:36px}.hero-media{height:68svh}}
+
+/* ---------- geniş ekran: içerik ekranın %92'sine yayılır, yazı ekranla birlikte büyür, satır boyu sınırlı kalır ---------- */
+@media(min-width:1000px){:root{--pad:4vw}}
+@media(min-width:1200px){
+  .trip{gap:clamp(56px,5.5vw,150px)}
+  .steps li{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);grid-template-rows:auto auto 1fr;column-gap:clamp(28px,2.6vw,72px)}
+  .steps p:not(.when){grid-area:1/2/span 2/auto;margin-top:.35em}
+  .steps figure{grid-area:3/2;max-width:none}
+  .extra>div{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(40px,4vw,110px)}
+  .extra .note{margin-top:0}
+  .faq-sec .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);column-gap:clamp(40px,5vw,140px)}
+  .faq-sec h2{max-width:10ch}
+  .faq{margin-top:0;max-width:none}
+  h2{max-width:34ch}
+  .vow{max-width:36ch}
+  .quote p{max-width:58ch}
+  .contact .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:clamp(48px,6vw,170px);align-items:start}
+  .contact h2{grid-column:1/-1;max-width:none}
+  .contact .sub{grid-area:2/1;margin-top:28px}
+  .contact .cta{grid-area:3/1}
+  .tyche{grid-area:2/2/span 2/auto;margin-top:28px}
+}
+@media(min-width:1500px){
+  body{font-size:clamp(18px,1.12vw,30px)}
+  .btn{font-size:1em;min-height:3.1em;padding:.75em 1.55em}
+  .top .wrap{gap:clamp(28px,2.2vw,60px)}
+  .top nav{gap:clamp(30px,2.2vw,60px)}
+  h1{font-size:clamp(49px,3.2vw,86px)}
+  h2{font-size:clamp(60px,3.9vw,106px)}
+  .lead{font-size:1.16em}
+  .hero-copy{width:min(40vw,1040px)}
+  .hero-media img,.hero-media video{object-position:50% 55%} /* geniş kutuda yüz ve eller görünsün */
+  .sub,.clinic-text p,.rt-read{font-size:1.1em}
+  .steps h3{font-size:clamp(38px,2.3vw,62px)}
+  .build h2{font-size:clamp(48px,3.1vw,84px)}
+  .parts dt{font-size:clamp(32px,1.9vw,52px)}
+  .route-side>p{font-size:clamp(29px,1.9vw,52px)}
+  .route-plate svg{max-height:calc(100svh - 290px)}
+  .rt-chips button,.route-map figcaption,.quote footer{font-size:.95em}
+  .ptable small{font-size:clamp(16px,1vw,27px)}
+  .ptable tbody th{font-size:clamp(36px,2.3vw,62px)}
+  .ptable td{font-size:clamp(56px,3.5vw,94px)}
+  .incl h2{font-size:clamp(44px,3vw,80px)}
+  .incl h3{font-size:1.1em}
+  .vow{font-size:clamp(58px,3.8vw,102px)}
+  .quote p{font-size:clamp(44px,2.8vw,76px)}
+  .faq summary{font-size:1.1em;min-height:3.6em}
+  .contact h2{font-size:clamp(84px,5.4vw,146px)}
+}
 
 /* ---------- kök sayfa: dil seçimi ---------- */
 .pick{min-height:100svh;display:grid;place-items:center;padding:24px;background:var(--mist);color:var(--deep)}
