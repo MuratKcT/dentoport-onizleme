@@ -193,6 +193,26 @@ h1{font:500 clamp(33px,9vw,44px)/1.07 var(--serif);letter-spacing:-.02em}
 .rt-read{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:16px;font-size:20px}
 .rt-read [data-r=meta]{color:var(--ink-2)}
 
+/* ---------- ilk ziyaret gün gün: çizgi günleri sırayla bağlar (telefonda dikey, bilgisayarda yatay) ---------- */
+.days{list-style:none;padding:0;margin-top:clamp(36px,4vw,64px);display:grid}
+.days li{position:relative;padding:0 0 34px 34px;border-left:2px solid var(--turq);margin-left:7px}
+.days li:last-child{padding-bottom:0;border-color:transparent}
+.days li::before{content:"";position:absolute;left:-9px;top:.5em;width:16px;height:16px;border-radius:50%;background:var(--turq);box-shadow:0 0 0 5px var(--paper)}
+.days li:first-child::before{box-shadow:0 0 0 5px var(--paper),0 -8px 0 5px var(--paper)}
+.days h3{font:500 clamp(26px,2.1vw,32px)/1.15 var(--serif);letter-spacing:-.01em}
+.days p{margin-top:8px;max-width:44ch;color:var(--ink-2)}
+.care{margin:clamp(48px,5vw,80px) 0 0;display:grid;gap:28px}
+.care dt{font-weight:600;font-size:20px;line-height:1.3}
+.care dd{margin:6px 0 0;max-width:46ch;color:var(--ink-2)}
+.care div:first-child dt{font:500 clamp(28px,2.7vw,38px)/1.12 var(--serif);letter-spacing:-.01em}
+@media(min-width:1000px){
+  .days{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .days li,.days li:last-child{margin:0;padding:38px clamp(24px,2.4vw,60px) 0 0;border:0}
+  .days li::before{left:0;top:0}
+  .days li:not(:last-child)::after{content:"";position:absolute;left:21px;right:5px;top:7px;height:2px;background:var(--turq)}
+  .care{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,4vw,90px);align-items:start}
+}
+
 /* ---------- fiyatlar ---------- */
 .ptable{width:100%;border-collapse:collapse;margin-top:clamp(32px,4vw,56px)}
 .ptable caption{text-align:left;padding-bottom:14px;color:var(--ink-2)}
@@ -315,6 +335,9 @@ h1{font:500 clamp(33px,9vw,44px)/1.07 var(--serif);letter-spacing:-.02em}
   .build h2{font-size:clamp(48px,3.1vw,84px)}
   .parts dt{font-size:clamp(32px,1.9vw,52px)}
   .route-side>p{font-size:clamp(29px,1.9vw,52px)}
+  .days h3{font-size:clamp(32px,1.9vw,52px)}
+  .care dt{font-size:1.1em}
+  .care div:first-child dt{font-size:clamp(38px,2.3vw,62px)}
   .route-plate svg{max-height:calc(100svh - 290px)}
   .rt-chips button,.route-map figcaption,.quote footer{font-size:.95em}
   .ptable small{font-size:clamp(16px,1vw,27px)}
