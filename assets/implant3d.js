@@ -1,11 +1,16 @@
 // DentoPort · 3D implant (kron + dayanak + vida). Eski sitedeki jaw3d.js sahnesinin yeni tasarıma uyarlanmış hâli.
 // Kutunun ölçüsü CSS'te sabittir ve içinde aynı modelin fotoğrafı durur: 3D geç gelse de, hiç gelmese de sayfa kaymaz.
 // Telefonda hareket kaydırmaya bağlı değildir: model görününce bir kez açılıp birleşir ve durur.
-// Bilgisayarda parçalar kaydırdıkça birleşir. Yalnızca bir şey hareket ederken çizilir (pil dostu).
+// Bilgisayarda bölüm ekranda sabit durur; kaydırdıkça model önce tamamen ayrılır, bekler, sonra tamamen birleşir.
+// Yalnızca bir şey hareket ederken çizilir (pil dostu).
 const stage = document.getElementById('implant3d');
 const btn = document.getElementById('implantBtn');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const scrollLinked = matchMedia('(min-width: 1000px) and (hover: hover) and (pointer: fine)');
+const scrollLinked = matchMedia('(min-width: 1000px) and (min-height: 640px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+const section = stage?.closest('.build');
+const frame = section?.querySelector('.build-grid');
+const pinned = () => section.classList.contains('is-pinned');
+const syncPin = () => section.classList.toggle('is-pinned', scrollLinked.matches);
 
 function canRun3D() {
   const c = navigator.connection;
@@ -18,10 +23,16 @@ function canRun3D() {
 }
 
 if (canRun3D() && 'IntersectionObserver' in window) {
+  syncPin(); // bölümün boyu sayfa açılırken belli olur, sonradan değişmez
+  scrollLinked.addEventListener('change', syncPin);
   const io = new IntersectionObserver((es) => {
     if (!es.some((e) => e.isIntersecting)) return;
     io.disconnect();
-    const go = () => start().catch((err) => console.warn('[implant3d] 3D yüklenemedi, fotoğraf kalıyor', err));
+    const go = () => start().catch((err) => {
+      console.warn('[implant3d] 3D yüklenemedi, fotoğraf kalıyor', err);
+      scrollLinked.removeEventListener('change', syncPin);
+      section.classList.remove('is-pinned');
+    });
     const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 2000 }) : setTimeout(go, 300));
     if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
   }, { rootMargin: '500px' });
@@ -125,7 +136,6 @@ function closeLatheSeam(geo, segments) {
   normal.needsUpdate = true;
 }
 
-const easeOutExpo = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -9 * x));
 const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -246,17 +256,30 @@ async function start() {
   }
   let wanted = false;
   btn?.addEventListener('click', () => {
+    if (pinned()) { // bilgisayarda düğme, sayfayı modelin ayrık ya da birleşik durduğu yere kaydırır
+      const { start: y, travel } = track();
+      scrollTo({ top: y + travel * (pScroll > 0.5 ? 0.48 : 0.97), behavior: 'smooth' });
+      return;
+    }
     token++;
     wanted = !wanted;
     label(wanted);
     moveOpen(wanted ? 1 : 0, wanted ? 1100 : 1700);
   });
 
-  function scrollTarget() {
-    if (calm || !scrollLinked.matches) return 1;
-    const vh = innerHeight, r = stage.getBoundingClientRect();
-    return clamp01((vh * 0.92 - r.top) / (vh * 0.64)); // kutu ekrana yerleşince takılı
+  /** Bölümün ekranda sabit kaldığı kaydırma aralığı (piksel). */
+  function track() {
+    const top = parseFloat(getComputedStyle(frame).top) || 0;
+    return { start: section.getBoundingClientRect().top + scrollY - top, travel: section.offsetHeight - frame.offsetHeight };
   }
+  function scrollTarget() {
+    if (!pinned()) return 1;
+    const { start: y, travel } = track();
+    const t = clamp01((scrollY - y) / travel);
+    // 0.04-0.40 ayrılır, 0.40-0.56 ayrık bekler, 0.56-0.92 birleşir; yukarı kaydırınca aynısı tersten
+    return t < 0.5 ? 1 - clamp01((t - 0.04) / 0.36) : clamp01((t - 0.56) / 0.36);
+  }
+  const progress = () => (pinned() ? pScroll : 1 - open);
 
   // ----- Fareyle hafif eğim, yatay sürükleyerek çevirme -----
   let drag = null, vel = 0, userRot = 0, aimX = 0, aimY = 0, tiltX = 0, tiltY = 0;
@@ -289,15 +312,15 @@ async function start() {
 
   // ----- Çizim -----
   function draw() {
-    const p = Math.min(pScroll, 1 - open), e = easeOutExpo(p);
+    const p = progress(), e = smoothstep(0, 1, p); // konum ve dönüş aynı eğriyle ilerler: dönüş hareketi gölgelemez
     pivot.rotation.set(tiltX, userRot + tiltY, 0);
-    group.rotation.set(lerp(0.3, 0.08, e), p * Math.PI * 2.15, lerp(-0.14, 0, e));
+    group.rotation.set(lerp(0.3, 0.08, e), Math.PI * (0.15 - 0.5 * (1 - e)), lerp(-0.14, 0, e));
     group.position.y = lerp(-0.1, 0.02, e);
     group.scale.setScalar(lerp(0.92, 1.3, e));
-    crown.position.y = lerp(0.95, 0.275, easeOutExpo(clamp01(p * 1.35)));
+    crown.position.y = lerp(0.95, 0.275, smoothstep(0.3, 1, p));
     crown.rotation.y = lerp(0.9, 0, e);
-    abutment.position.y = lerp(0.22, 0.18, easeOutExpo(clamp01(p * 1.15)));
-    post.position.y = lerp(-0.55, 0.08, easeOutExpo(clamp01(p * 1.05)));
+    abutment.position.y = lerp(0.22, 0.18, smoothstep(0, 0.75, p));
+    post.position.y = lerp(-0.55, 0.08, smoothstep(0, 0.75, p));
     post.rotation.y = lerp(-1.4, 0, e);
     shadowMat.opacity = lerp(0.35, 1, e);
     renderer.render(scene, camera);
@@ -320,6 +343,7 @@ async function start() {
     last = now;
     const d = scrollTarget() - pScroll;
     if (Math.abs(d) > 0.0005) { pScroll += d * (1 - Math.exp(-dt / 0.2)); need = true; }
+    if (pinned() && wanted !== pScroll < 0.5) { wanted = !wanted; label(wanted); }
     if (anim) {
       const a = anim, x = clamp01((now - a.t0) / a.ms);
       open = lerp(a.from, a.to, easeInOut(x));
@@ -349,10 +373,10 @@ async function start() {
   if (!calm) {
     let armed = true;
     new IntersectionObserver(([e]) => {
-      if (scrollLinked.matches) return;
+      if (pinned()) return;
       if (e.intersectionRatio >= 0.6 && armed && !wanted) { armed = false; play(); }
       if (!e.isIntersecting) armed = true; // ekrandan tamamen çıkıp dönünce bir kez daha oynar
     }, { threshold: [0, 0.6] }).observe(stage);
   }
-  if (location.hostname === 'localhost') window.__implant = { renderer, draw, get p() { return Math.min(pScroll, 1 - open); }, frames: () => renderer.info.render.frame };
+  if (location.hostname === 'localhost') window.__implant = { renderer, draw, get p() { return progress(); }, frames: () => renderer.info.render.frame };
 }

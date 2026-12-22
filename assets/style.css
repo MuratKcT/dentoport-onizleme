@@ -147,6 +147,10 @@ h1{font:500 clamp(33px,9vw,44px)/1.07 var(--serif);letter-spacing:-.02em}
   .stage3d{grid-area:stage;max-width:560px}
   .build-ctrl{grid-area:ctrl;justify-content:flex-start;align-items:flex-start}
   .parts{grid-area:parts;margin:0;align-content:center;gap:clamp(36px,4vw,60px)}
+  /* bilgisayarda bölüm ekranda sabit durur, fazladan boy animasyonun kaydırma mesafesidir */
+  .build.is-pinned{--view:calc(100svh - 72px);padding-block:0;height:calc(var(--view) + 140svh)}
+  .is-pinned .build-grid{position:sticky;top:72px;height:var(--view);padding-block:24px}
+  .is-pinned .stage3d{align-self:center;max-width:min(560px,calc((var(--view) - 48px)*5/6))}
 }
 
 /* ---------- rota ---------- */
